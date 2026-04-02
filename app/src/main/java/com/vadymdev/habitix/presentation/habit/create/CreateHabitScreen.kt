@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
@@ -38,7 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.vadymdev.habitix.domain.model.HabitFrequencyType
 import com.vadymdev.habitix.presentation.habit.habitColor
-import com.vadymdev.habitix.presentation.habit.habitIcon
+import com.vadymdev.habitix.presentation.habit.habitIconVector
 import com.vadymdev.habitix.ui.theme.AppBackground
 import com.vadymdev.habitix.ui.theme.BrandGreen
 import com.vadymdev.habitix.ui.theme.TextPrimary
@@ -55,7 +56,7 @@ fun CreateHabitScreen(
     onFrequency: (HabitFrequencyType) -> Unit,
     onToggleDay: (DayOfWeek) -> Unit,
     onToggleReminder: () -> Unit,
-    onCreate: () -> Unit
+    onSave: () -> Unit
 ) {
     val iconKeys = listOf("water", "book", "fitness", "moon", "mind", "heart", "fork", "music", "pen", "sun", "cup", "steps")
     val colorKeys = listOf("mint", "orange", "purple", "blue", "pink")
@@ -82,7 +83,11 @@ fun CreateHabitScreen(
                     Text("←", style = MaterialTheme.typography.titleMedium)
                 }
                 Spacer(modifier = Modifier.size(10.dp))
-                Text("Нова звичка", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    if (state.editingHabitId == null) "Нова звичка" else "Редагувати звичку",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
 
@@ -98,7 +103,12 @@ fun CreateHabitScreen(
                         .background(habitColor(state.selectedColorKey), RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(habitIcon(state.selectedIconKey), style = MaterialTheme.typography.titleLarge)
+                    Icon(
+                        imageVector = habitIconVector(state.selectedIconKey),
+                        contentDescription = null,
+                        tint = TextPrimary,
+                        modifier = Modifier.size(34.dp)
+                    )
                 }
             }
         }
@@ -135,7 +145,12 @@ fun CreateHabitScreen(
                             .clickable { onIcon(key) },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(habitIcon(key), color = TextPrimary)
+                        Icon(
+                            imageVector = habitIconVector(key),
+                            contentDescription = null,
+                            tint = TextPrimary,
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 }
             }
@@ -230,7 +245,7 @@ fun CreateHabitScreen(
         item {
             Spacer(modifier = Modifier.height(10.dp))
             Button(
-                onClick = onCreate,
+                onClick = onSave,
                 enabled = state.title.isNotBlank() && (state.frequency != HabitFrequencyType.CUSTOM || state.customDays.isNotEmpty()),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -242,7 +257,7 @@ fun CreateHabitScreen(
                     disabledContainerColor = BrandGreen.copy(alpha = 0.45f)
                 )
             ) {
-                Text("Створити звичку ✓", fontWeight = FontWeight.Bold)
+                Text(if (state.editingHabitId == null) "Створити звичку ✓" else "Зберегти зміни ✓", fontWeight = FontWeight.Bold)
             }
             Spacer(modifier = Modifier.height(14.dp))
         }
